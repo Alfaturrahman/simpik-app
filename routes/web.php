@@ -5,11 +5,19 @@ use App\Http\Controllers\PenitipController;
 use App\Http\Controllers\PenjualController;
 
 Route::get('/', function () {
-    return view('welcome');
+    if (Auth::guard('usermanual')->check()) {
+        $user = Auth::guard('usermanual')->user();
+        if ($user->user_type === 'penjual') {
+            return redirect()->route('penjual.dashboard');
+        } else {
+            return redirect()->route('penitip.daftar_toko');
+        }
+    }
+    return redirect()->route('login');
 });
 
 // ========== ROUTE PENITIP ==========
-Route::prefix('penitip')->name('penitip.')->group(function () {
+Route::prefix('penitip')->name('penitip.')->middleware(['auth', 'role:penitip'])->group(function () {
 
     Route::get('/daftar_toko',[PenitipController::class, 'daftar_toko'])->name('daftar_toko');
     Route::get('/toko_saya/{id}', [PenitipController::class, 'toko_saya'])->name('toko_saya');
@@ -35,18 +43,15 @@ Route::prefix('penitip')->name('penitip.')->group(function () {
     Route::get('/riwayat/{id}', [PenitipController::class, 'riwayat'])
         ->name('riwayat');
 
-    Route::get('/data-diri', function () {
-        return view('layouts.penitip.data_diri');
-    })->name('data_diri');
+    Route::get('/data-diri', [App\Http\Controllers\ProfileController::class, 'showPenitipProfile'])->name('data_diri');
+    Route::post('/data-diri', [App\Http\Controllers\ProfileController::class, 'updatePenitipProfile']);
 
 });
 
 // ========== ROUTE PENJUAL ==========
-Route::prefix('penjual')->name('penjual.')->group(function () {
+Route::prefix('penjual')->name('penjual.')->middleware(['auth', 'role:penjual'])->group(function () {
 
-    Route::get('/dashboard', function () {
-    return view('layouts.penjual.dashboard');
-    })->name('dashboard');
+    Route::get('/dashboard', [PenjualController::class, 'dashboard'])->name('dashboard');
 
     Route::get('/penitip',[PenjualController::class, 'show'])->name('penitip');
     Route::get('/pengajuan/{id}/detail',[PenjualController::class, 'getDetailPengajuan'])->name('get_detail_pengajuan');
@@ -71,20 +76,33 @@ Route::prefix('penjual')->name('penjual.')->group(function () {
         [PenjualController::class, 'updateSisaStock']
     )->name('update_sisa_stock');
 
-    Route::get('/penjual-register-toko', function () {
-        return view('layouts.penjual.register_toko');
-    })->name('register_toko');
+    Route::get('/penjual-register-toko', [App\Http\Controllers\ProfileController::class, 'showPenjualProfile'])->name('register_toko');
+    Route::post('/penjual-register-toko', [App\Http\Controllers\ProfileController::class, 'updatePenjualProfile']);
 
     Route::get('/stok-harian', function () {
         return view('layouts.penjual.stok_harian');
     })->name('stok_harian');
 });
 
-    Route::get('/login', function () {
-        return view('auth.login');
-    })->name('login');
+// ========== PROFILE & PASSWORD ROUTES (Both Roles) ==========
+Route::middleware('auth')->group(function () {
+    Route::get('/change-password', [App\Http\Controllers\ProfileController::class, 'showChangePassword'])->name('change_password');
+    Route::post('/change-password', [App\Http\Controllers\ProfileController::class, 'updatePassword']);
+    
+    // Notifications
+    Route::get('/notifications', [App\Http\Controllers\NotificationController::class, 'index'])->name('notifications.index');
+    Route::post('/notifications/{id}/read', [App\Http\Controllers\NotificationController::class, 'markAsRead'])->name('notifications.read');
+    Route::post('/notifications/read-all', [App\Http\Controllers\NotificationController::class, 'markAllAsRead'])->name('notifications.read_all');
+});
 
-    Route::get('/register', function () {
-        return view('auth.register');
-    })->name('register');
+// ========== AUTH ROUTES ==========
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [App\Http\Controllers\AuthController::class, 'showLoginForm'])->name('login');
+    Route::post('/login', [App\Http\Controllers\AuthController::class, 'login']);
+
+    Route::get('/register', [App\Http\Controllers\AuthController::class, 'showRegisterForm'])->name('register');
+    Route::post('/register', [App\Http\Controllers\AuthController::class, 'register']);
+});
+
+Route::post('/logout', [App\Http\Controllers\AuthController::class, 'logout'])->name('logout')->middleware('auth');
 

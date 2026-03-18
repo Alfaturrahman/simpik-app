@@ -28,7 +28,7 @@
                         <td>{{ $index + 1 }}</td>
                         <td>{{ $penitip->penitip->name }}</td>
                         <td>{{ $penitip->penitip->user?->email ?? '-' }}</td>
-                        <td>{{ $penitip->updated_at->format('d-m-Y') }}</td>
+                        <td>{{ $penitip->approved_at ? $penitip->approved_at->format('d-m-Y') : '-' }}</td>
 
                         <td class="text-center">
                             <a href="{{ route('penjual.detail_pengajuan_penitip',

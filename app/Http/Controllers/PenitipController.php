@@ -6,10 +6,12 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Produk;
 use App\Models\Penjual;
+use App\Models\Penitip;
 use App\Models\Pengajuan;
 use Illuminate\View\View;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
 
 class PenitipController extends Controller
 {
@@ -39,7 +41,15 @@ class PenitipController extends Controller
 
     public function daftar_toko(): View
     {
-        $penitip_id = 1; // sementara hardcode
+        // Get penitip_id from authenticated user
+        $user = Auth::guard('usermanual')->user();
+        $penitip = Penitip::where('user_id', $user->user_id)->first();
+        
+        if (!$penitip) {
+            abort(403, 'Data penitip tidak ditemukan');
+        }
+        
+        $penitip_id = $penitip->penitip_id;
 
         // ambil semua pengajuan + relasi toko
         $pengajuan = Pengajuan::with('penjual')
@@ -84,7 +94,10 @@ class PenitipController extends Controller
 
     public function detail_toko(string $penjual_id): View
     {
-        $penitip_id = 1; // sementara hardcode login
+        // Get penitip_id from authenticated user
+        $user = Auth::guard('usermanual')->user();
+        $penitip = Penitip::where('user_id', $user->user_id)->first();
+        $penitip_id = $penitip ? $penitip->penitip_id : null;
 
         $toko = Penjual::findOrFail($penjual_id);
 
@@ -147,12 +160,14 @@ class PenitipController extends Controller
 
         try{
 
+            $user = Auth::guard('usermanual')->user();
+            
             $pengajuan_id = DB::table('tbl_pengajuan')->insertGetId([
                 'penitip_id' => $request->penitip_id,
                 'penjual_id' => $request->penjual_id,
                 'alasan' => $request->alasan,
                 'status' => 'pending',
-                'created_by' => 1, // sementara hardcode
+                'created_by' => $user->user_id,
                 'created_at' => now()
             ], 'pengajuan_id');
 
@@ -172,7 +187,7 @@ class PenitipController extends Controller
 
                     'status' => 'Pending',
 
-                    'created_by' => 1,
+                    'created_by' => $user->user_id,
                     'created_at' => now()
 
                 ]);
@@ -198,7 +213,10 @@ class PenitipController extends Controller
 
     public function toko_saya($id)
     {
-        $penitip_id = 1; // sementara hardcode login
+        // Get penitip_id from authenticated user
+        $user = Auth::guard('usermanual')->user();
+        $penitip = Penitip::where('user_id', $user->user_id)->first();
+        $penitip_id = $penitip ? $penitip->penitip_id : null;
 
         $toko = Penjual::findOrFail($id);
 
@@ -512,7 +530,10 @@ class PenitipController extends Controller
             'keterangan' => 'nullable|string'
         ]);
 
-        $penitip_id = 1; // sementara hardcode login
+        // Get penitip_id from authenticated user
+        $user = Auth::guard('usermanual')->user();
+        $penitip = Penitip::where('user_id', $user->user_id)->first();
+        $penitip_id = $penitip ? $penitip->penitip_id : null;
 
         // ambil data produk
         $produk = DB::table('tbl_produk')

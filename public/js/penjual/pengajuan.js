@@ -98,6 +98,16 @@ $(document).ready(function () {
                 $('#detailNoHP').text(response.penitip?.no_hp ?? '-');
 
                 // ===============================
+                // REJECT REASON
+                // ===============================
+                if (response.reject_reason && response.status === 'Rejected') {
+                    $('#rejectReasonContainer').show();
+                    $('#detailRejectReason').text(response.reject_reason);
+                } else {
+                    $('#rejectReasonContainer').hide();
+                }
+
+                // ===============================
                 // PRODUK LIST
                 // ===============================
                 let html = '';
@@ -161,6 +171,39 @@ $(document).ready(function () {
                 }
 
                 $('#produkContainer').html(html);
+
+                // ===============================
+                // HISTORY LIST WITH STEPPER
+                // ===============================
+                let historyHTML = '';
+
+                if (!response.history || response.history.length === 0) {
+                    historyHTML = `
+                        <tr>
+                            <td colspan="3" class="text-center text-muted">
+                                Belum ada riwayat
+                            </td>
+                        </tr>
+                    `;
+                } else {
+                    response.history.forEach(function(item) {
+                        const statusBadge = item.status === 'Submitted' 
+                            ? '<span class="badge badge-info">Submitted</span>'
+                            : item.status === 'Approved'
+                            ? '<span class="badge badge-success">Approved</span>'
+                            : '<span class="badge badge-danger">Rejected</span>';
+
+                        historyHTML += `
+                            <tr>
+                                <td>${item.date}</td>
+                                <td>${statusBadge}</td>
+                                <td>${item.reason || '-'}</td>
+                            </tr>
+                        `;
+                    });
+                }
+
+                $('#historyContainer').html(historyHTML);
             },
 
             error: function (xhr) {

@@ -13,6 +13,9 @@ class Pengajuan extends Model
         'penitip_id',
         'penjual_id',
         'status',
+        'reject_reason',
+        'approved_at',
+        'rejected_at',
         'created_by',
         'update_by'
     ];
@@ -20,6 +23,8 @@ class Pengajuan extends Model
     protected $casts = [
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
+        'approved_at' => 'datetime',
+        'rejected_at' => 'datetime',
     ];
 
     public function penjual()

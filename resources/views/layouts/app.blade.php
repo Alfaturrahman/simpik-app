@@ -53,6 +53,7 @@ href="https://cdn.datatables.net/buttons/2.4.2/css/buttons.dataTables.min.css">
 <script src="https://cdn.datatables.net/buttons/2.4.2/js/dataTables.buttons.min.js"></script>
 
 <script src="{{ asset('js/sidebar.js') }}"></script>
+<script src="{{ asset('js/notifications.js') }}"></script>
 
 @stack('scripts')
 

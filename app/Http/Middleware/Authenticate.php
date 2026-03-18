@@ -14,4 +14,12 @@ class Authenticate extends Middleware
     {
         return $request->expectsJson() ? null : route('login');
     }
+
+    /**
+     * Get the guards for the request.
+     */
+    protected function guards(): array
+    {
+        return ['usermanual'];
+    }
 }

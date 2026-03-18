@@ -13,6 +13,19 @@ class Penitip extends Model
 
     protected $primaryKey = 'penitip_id';
 
+    public $timestamps = false;
+
+    protected $fillable = [
+        'user_id',
+        'name',
+        'alamat',
+        'no_hp',
+        'foto_profile',
+        'is_active',
+        'created_at',
+        'update_at'
+    ];
+
      public function pengajuan()
     {
         return $this->belongsTo(Pengajuan::class, 'user_id');

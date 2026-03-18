@@ -19,7 +19,7 @@
             <div class="card stat-card h-100">
                 <div class="card-body text-center">
                     <h6 class="stat-title">Total Produk</h6>
-                    <h2 class="stat-value">70</h2>
+                    <h2 class="stat-value">{{ $stats['total_produk'] }}</h2>
                 </div>
             </div>
         </div>
@@ -27,7 +27,7 @@
             <div class="card stat-card h-100">
                 <div class="card-body text-center">
                     <h6 class="stat-title">Total Terjual</h6>
-                    <h2 class="stat-value">300</h2>
+                    <h2 class="stat-value">{{ $stats['total_terjual'] }}</h2>
                 </div>
             </div>
         </div>
@@ -35,7 +35,7 @@
             <div class="card stat-card h-100">
                 <div class="card-body text-center">
                     <h6 class="stat-title">Total Pendapatan</h6>
-                    <h2 class="stat-value" style="font-size:1.8rem;">Rp 1.500,00</h2>
+                    <h2 class="stat-value" style="font-size:1.8rem;">Rp {{ number_format($stats['total_pendapatan'], 0, ',', '.') }}</h2>
                 </div>
             </div>
         </div>
@@ -43,7 +43,7 @@
             <div class="card stat-card h-100">
                 <div class="card-body text-center">
                     <h6 class="stat-title">Total Omset</h6>
-                    <h2 class="stat-value" style="font-size:1.8rem;">Rp 10.000.000</h2>
+                    <h2 class="stat-value" style="font-size:1.8rem;">Rp {{ number_format($stats['total_omset'], 0, ',', '.') }}</h2>
                 </div>
             </div>
         </div>
@@ -123,39 +123,41 @@
                 <div class="card-body p-4">
                     <h6 class="mb-4">Produk Margin Tertinggi</h6>
 
-                    @for($i = 0; $i < 3; $i++)
+                    @forelse($topProducts as $product)
                     <div class="margin-item">
                         <div class="d-flex align-items-start gap-4">
 
                             {{-- ICON + NAMA --}}
                             <div class="text-center margin-avatar">
                                 <i class="bi bi-person-circle fs-1 text-secondary"></i>
-                                <small class="text-muted d-block mt-1">Dian</small>
+                                <small class="text-muted d-block mt-1">{{ $product->penitip_name }}</small>
                             </div>
 
                             {{-- DETAIL --}}
                             <div class="margin-detail">
                                 <div class="detail-row">
                                     <span class="label">Nama Produk</span>
-                                    <span class="value">Nasi Jemol Kua Rica</span>
+                                    <span class="value">{{ $product->produk_name }}</span>
                                 </div>
                                 <div class="detail-row">
                                     <span class="label">Total Terjual</span>
-                                    <span class="value">250</span>
+                                    <span class="value">{{ number_format($product->total_terjual) }}</span>
                                 </div>
                                 <div class="detail-row">
                                     <span class="label">Total Omset</span>
-                                    <span class="value">Rp 2.000.000</span>
+                                    <span class="value">Rp {{ number_format($product->total_omset, 0, ',', '.') }}</span>
                                 </div>
                                 <div class="detail-row">
                                     <span class="label">Pemasukan</span>
-                                    <span class="value fw-semibold">Rp 300.000</span>
+                                    <span class="value fw-semibold">Rp {{ number_format($product->pemasukan, 0, ',', '.') }}</span>
                                 </div>
                             </div>
 
                         </div>
                     </div>
-                    @endfor
+                    @empty
+                    <p class="text-muted text-center">Belum ada data produk</p>
+                    @endforelse
 
                 </div>
             </div>
@@ -169,44 +171,55 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
 
 <script>
+const monthlyLabels = {!! json_encode($monthlyData->pluck('penitip_name')) !!};
+const monthlyValues = {!! json_encode($monthlyData->pluck('total_terjual')) !!};
+
 new Chart(document.getElementById('barChartMonthly'), {
     type: 'bar',
     data: {
-        labels: ['Dian','Eka','Ardia','Bella','Cici','Dodo'],
+        labels: monthlyLabels,
         datasets: [{
-            data: [100,150,75,125,90,180],
+            data: monthlyValues,
             backgroundColor:'#C7D2FE',
             borderRadius:6
         }]
     },
     options:{
-        plugins:{legend:{display:false}},
+        plugins:{legend:{display:false},title:{display:true,text:'Penjualan Per Penitip (Bulan Ini)'}},
         scales:{y:{beginAtZero:true}}
     }
 });
 
+const yearlyLabels = {!! json_encode($yearlyData->pluck('bulan')->map(function($b) {
+    return ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Ags','Sep','Okt','Nov','Des'][$b-1];
+})) !!};
+const yearlyValues = {!! json_encode($yearlyData->pluck('total_terjual')) !!};
+
 new Chart(document.getElementById('barChartYearly'), {
     type: 'bar',
     data: {
-        labels: ['Jan','Feb','Mar','Apr','Mei','Jun'],
+        labels: yearlyLabels,
         datasets: [{
-            data: [600,750,500,800,700,900],
+            data: yearlyValues,
             backgroundColor:'#A5B4FC',
             borderRadius:6
         }]
     },
     options:{
-        plugins:{legend:{display:false}},
+        plugins:{legend:{display:false},title:{display:true,text:'Penjualan Per Bulan (Tahun Ini)'}},
         scales:{y:{beginAtZero:true}}
     }
 });
+
+const jenisKueData = {!! json_encode($jenisKue->pluck('jumlah')) !!};
+const jenisKueColors = ['#ef4444','#d8b4fe','#ec4899','#eab308'];
 
 new Chart(document.getElementById('donutChart'), {
     type: 'doughnut',
     data: {
         datasets: [{
-            data:[35,25,15,25],
-            backgroundColor:['#ef4444','#d8b4fe','#ec4899','#eab308']
+            data: jenisKueData,
+            backgroundColor: jenisKueColors.slice(0, jenisKueData.length)
         }]
     },
     options:{

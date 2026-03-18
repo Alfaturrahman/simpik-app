@@ -17,11 +17,18 @@ class RedirectIfAuthenticated
      */
     public function handle(Request $request, Closure $next, string ...$guards): Response
     {
-        $guards = empty($guards) ? [null] : $guards;
+        $guards = empty($guards) ? ['usermanual'] : $guards;
 
         foreach ($guards as $guard) {
             if (Auth::guard($guard)->check()) {
-                return redirect(RouteServiceProvider::HOME);
+                $user = Auth::guard($guard)->user();
+                
+                // Redirect based on user type
+                if ($user->user_type === 'penjual') {
+                    return redirect()->route('penjual.dashboard');
+                } else {
+                    return redirect()->route('penitip.daftar_toko');
+                }
             }
         }
 
